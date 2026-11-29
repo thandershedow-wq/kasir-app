@@ -6,15 +6,27 @@
   <title>Kasir App - Halaman Kasir</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛒</text></svg>">
+  <style>
+    .quick-export-bar {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 0.75rem 1.25rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .quick-export-bar span { font-size: 0.875rem; color: var(--text-muted); font-weight: 500; }
+    .quick-export-bar .btns { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  </style>
 </head>
 <body>
 
-<!-- NAVBAR -->
 <nav class="navbar">
-  <a href="index.html" class="navbar-brand">
-    <span>🛒</span>
-    <span id="nav-toko-nama">Kasir App</span>
-  </a>
+  <a href="index.html" class="navbar-brand">🛒 <span id="nav-toko-nama">Kasir App</span></a>
   <ul class="navbar-nav">
     <li><a href="index.html" class="active">🏠 <span>Kasir</span></a></li>
     <li><a href="products.html">📦 <span>Produk</span></a></li>
@@ -23,8 +35,18 @@
   </ul>
 </nav>
 
-<!-- MAIN -->
 <div class="container">
+
+  <!-- QUICK EXPORT BAR -->
+  <div class="quick-export-bar">
+    <span>📊 Unduh laporan penjualan:</span>
+    <div class="btns">
+      <button class="btn btn-success btn-sm" onclick="doQuickExport('hari')">⬇️ Excel Hari Ini</button>
+      <button class="btn btn-success btn-sm" onclick="doQuickExport('bulan')">⬇️ Excel Bulan Ini</button>
+      <button class="btn btn-success btn-sm" onclick="doQuickExport('semua')">⬇️ Excel Semua Data</button>
+    </div>
+  </div>
+
   <div class="kasir-layout">
 
     <!-- KIRI: Produk -->
@@ -46,7 +68,6 @@
         <button class="btn btn-danger btn-sm" onclick="confirm2('Kosongkan keranjang?', clearCart)">🗑 Kosongkan</button>
       </div>
 
-      <!-- Items -->
       <div class="keranjang-items" id="cart-items">
         <div class="keranjang-empty" id="cart-empty">
           <div style="font-size:3rem">🛒</div>
@@ -55,7 +76,6 @@
         </div>
       </div>
 
-      <!-- Ringkasan -->
       <div class="ringkasan">
         <div class="diskon-input">
           <label>Diskon</label>
@@ -65,20 +85,16 @@
         </div>
 
         <div class="ringkasan-row">
-          <span>Subtotal</span>
-          <span id="r-subtotal">Rp 0</span>
+          <span>Subtotal</span><span id="r-subtotal">Rp 0</span>
         </div>
         <div class="ringkasan-row" style="color:var(--danger)">
-          <span>Diskon</span>
-          <span id="r-diskon">- Rp 0</span>
+          <span>Diskon</span><span id="r-diskon">- Rp 0</span>
         </div>
         <div class="ringkasan-row" style="color:var(--text-muted)">
-          <span>PPN</span>
-          <span id="r-pajak">+ Rp 0</span>
+          <span>PPN</span><span id="r-pajak">+ Rp 0</span>
         </div>
         <div class="ringkasan-row total">
-          <span>TOTAL</span>
-          <span id="r-total">Rp 0</span>
+          <span>TOTAL</span><span id="r-total">Rp 0</span>
         </div>
 
         <div class="bayar-input">
@@ -91,12 +107,11 @@
           <span id="r-kembalian">Rp 0</span>
         </div>
 
-        <button class="btn btn-primary" id="btn-bayar" onclick="prosesBayar()" disabled style="width:100%; font-size:1rem; padding:0.85rem">
+        <button class="btn btn-primary" id="btn-bayar" onclick="prosesBayar()" disabled style="width:100%;font-size:1rem;padding:0.85rem">
           💳 BAYAR
         </button>
       </div>
     </div>
-
   </div>
 </div>
 
@@ -108,29 +123,93 @@
       <button class="modal-close" onclick="tutupStruk()">×</button>
     </div>
     <div id="struk-content"></div>
-    <div style="display:flex; gap:0.5rem; margin-top:1rem">
+    <div style="display:flex;gap:0.5rem;margin-top:1rem">
       <button class="btn btn-outline" onclick="cetakStruk()" style="flex:1">🖨️ Cetak</button>
+      <button class="btn btn-success" onclick="exportStrukExcel()" style="flex:1">📊 Simpan Excel</button>
       <button class="btn btn-primary" onclick="tutupStruk()" style="flex:1">✅ Selesai</button>
     </div>
   </div>
 </div>
 
-<!-- TOAST -->
 <div class="toast-container" id="toast-container"></div>
 
-<!-- SCRIPTS -->
+<!-- SheetJS -->
+<script>
+  (function() {
+    var s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    s.onerror = function() {
+      var s2 = document.createElement('script');
+      s2.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      document.head.appendChild(s2);
+    };
+    document.head.appendChild(s);
+  })();
+</script>
+
 <script src="js/storage.js"></script>
 <script src="js/utils.js"></script>
 <script src="js/products.js"></script>
 <script src="js/cart.js"></script>
+<script src="js/export.js"></script>
 <script>
-  // Init
   initDefaultProduk();
   const s = getSettings();
   document.getElementById('nav-toko-nama').textContent = s.namaToko;
   document.getElementById('input-pajak').value = s.pajak;
   document.getElementById('input-diskon').value = s.diskon || 0;
   renderProdukGrid();
+
+  function doQuickExport(periode) {
+    function tryExport(retry) {
+      if (typeof XLSX !== 'undefined') {
+        exportExcel(periode);
+      } else if (retry > 0) {
+        setTimeout(() => tryExport(retry - 1), 600);
+      } else {
+        showToast('Gagal memuat library Excel, coba refresh!', 'error');
+      }
+    }
+    tryExport(5);
+  }
+
+  // Export struk transaksi terakhir ke Excel
+  function exportStrukExcel() {
+    const semua = DB.get(DB.TRANSAKSI, []);
+    if (semua.length === 0) { showToast('Tidak ada transaksi!', 'error'); return; }
+    // Export transaksi terakhir saja
+    const last = [semua[0]];
+    const settings = getSettings();
+
+    function tryExport(retry) {
+      if (typeof XLSX !== 'undefined') {
+        const wb = XLSX.utils.book_new();
+        const rows = last[0].items.map(item => ({
+          'No. Transaksi': last[0].id,
+          'Tanggal': formatTanggalPendek(last[0].createdAt),
+          'Waktu': formatWaktu(last[0].createdAt),
+          'Produk': item.nama,
+          'Qty': item.qty,
+          'Harga Satuan': item.harga,
+          'Subtotal': item.subtotal,
+          'Diskon (%)': last[0].diskonPersen,
+          'PPN (%)': last[0].pajakPersen,
+          'Grand Total': last[0].grandTotal,
+          'Kembalian': last[0].kembalian,
+        }));
+        const ws = XLSX.utils.json_to_sheet(rows);
+        ws['!cols'] = Object.keys(rows[0]).map(k => ({ wch: Math.max(k.length + 2, 14) }));
+        XLSX.utils.book_append_sheet(wb, ws, 'Struk');
+        XLSX.writeFile(wb, `Struk_${last[0].id}.xlsx`);
+        showToast('Struk berhasil diunduh sebagai Excel!', 'success');
+      } else if (retry > 0) {
+        setTimeout(() => tryExport(retry - 1), 600);
+      } else {
+        showToast('Gagal memuat library Excel!', 'error');
+      }
+    }
+    tryExport(5);
+  }
 </script>
 
 </body>
