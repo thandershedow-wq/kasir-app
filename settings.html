@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kasir App - Pengaturan</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand">
+    <span>🛒</span>
+    <span id="nav-toko-nama">Kasir App</span>
+  </a>
+  <ul class="navbar-nav">
+    <li><a href="index.html">🏠 <span>Kasir</span></a></li>
+    <li><a href="products.html">📦 <span>Produk</span></a></li>
+    <li><a href="history.html">🧾 <span>Riwayat</span></a></li>
+    <li><a href="settings.html" class="active">⚙️ <span>Pengaturan</span></a></li>
+  </ul>
+</nav>
+
+<div class="container" style="max-width:700px">
+  <div class="page-header">
+    <h1 class="page-title">⚙️ Pengaturan Toko</h1>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem; font-size:1rem; color:var(--primary)">🏪 Informasi Toko</h3>
+    <div class="form-group">
+      <label>Nama Toko</label>
+      <input class="form-control" id="s-nama" placeholder="Kasir Ghaisan">
+    </div>
+    <div class="form-group">
+      <label>Alamat</label>
+      <input class="form-control" id="s-alamat" placeholder="Jl. Contoh No. 1">
+    </div>
+    <div class="form-group">
+      <label>No. Telepon</label>
+      <input class="form-control" id="s-telepon" placeholder="08xx-xxxx-xxxx" type="tel">
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem; font-size:1rem; color:var(--primary)">💰 Pengaturan Transaksi</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem">
+      <div class="form-group">
+        <label>PPN Default (%)</label>
+        <input class="form-control" id="s-pajak" type="number" min="0" max="100" placeholder="11">
+        <small style="color:var(--text-muted); font-size:0.78rem">PPN Indonesia = 11%</small>
+      </div>
+      <div class="form-group">
+        <label>Diskon Default (%)</label>
+        <input class="form-control" id="s-diskon" type="number" min="0" max="100" placeholder="0">
+        <small style="color:var(--text-muted); font-size:0.78rem">0 = tanpa diskon default</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem; font-size:1rem; color:var(--primary)">🗄️ Data & Backup</h3>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="exportBackup()">📤 Backup Data (JSON)</button>
+      <label class="btn btn-secondary" style="cursor:pointer">
+        📥 Import Backup
+        <input type="file" accept=".json" onchange="importBackup(this)" style="display:none">
+      </label>
+      <button class="btn btn-danger" onclick="resetSemua()">⚠️ Reset Semua Data</button>
+    </div>
+    <div style="margin-top:1rem; padding:0.75rem; background:var(--bg); border-radius:var(--radius-sm); font-size:0.82rem; color:var(--text-muted)">
+      <strong>Info Storage:</strong>
+      <div id="storage-info">Menghitung...</div>
+    </div>
+  </div>
+
+  <div style="text-align:right">
+    <button class="btn btn-primary" onclick="saveSettings()" style="min-width:140px">💾 Simpan Pengaturan</button>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/utils.js"></script>
+<script>
+  initDefaultProduk();
+  const s = getSettings();
+  document.getElementById('nav-toko-nama').textContent = s.namaToko;
+  document.getElementById('s-nama').value = s.namaToko;
+  document.getElementById('s-alamat').value = s.alamat;
+  document.getElementById('s-telepon').value = s.telepon || '';
+  document.getElementById('s-pajak').value = s.pajak;
+  document.getElementById('s-diskon').value = s.diskon || 0;
+
+  // Storage info
+  const produk = DB.get(DB.PRODUK, []);
+  const transaksi = DB.get(DB.TRANSAKSI, []);
+  document.getElementById('storage-info').innerHTML =
+    `Produk: <strong>${produk.length}</strong> | Transaksi: <strong>${transaksi.length}</strong> | 
+     Storage: <strong>~${Math.round(JSON.stringify(localStorage).length / 1024)} KB</strong>`;
+
+  function saveSettings() {
+    const settings = {
+      namaToko: document.getElementById('s-nama').value.trim() || 'Kasir App',
+      alamat: document.getElementById('s-alamat').value.trim(),
+      telepon: document.getElementById('s-telepon').value.trim(),
+      pajak: parseFloat(document.getElementById('s-pajak').value) || 11,
+      diskon: parseFloat(document.getElementById('s-diskon').value) || 0,
+    };
+    DB.set(DB.SETTINGS, settings);
+    document.getElementById('nav-toko-nama').textContent = settings.namaToko;
+    showToast('Pengaturan tersimpan!', 'success');
+  }
+
+  function exportBackup() {
+    const data = {
+      produk: DB.get(DB.PRODUK, []),
+      transaksi: DB.get(DB.TRANSAKSI, []),
+      settings: getSettings(),
+      exportedAt: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `backup_kasir_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    showToast('Backup berhasil diexport!', 'success');
+  }
+
+  function importBackup(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (data.produk) DB.set(DB.PRODUK, data.produk);
+        if (data.transaksi) DB.set(DB.TRANSAKSI, data.transaksi);
+        if (data.settings) DB.set(DB.SETTINGS, data.settings);
+        showToast('Backup berhasil diimport!', 'success');
+        setTimeout(() => location.reload(), 1500);
+      } catch {
+        showToast('File backup tidak valid!', 'error');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function resetSemua() {
+    if (!confirm('RESET semua data? Produk dan transaksi akan terhapus!')) return;
+    if (!confirm('Yakin? Tindakan ini TIDAK BISA dibatalkan!')) return;
+    localStorage.clear();
+    showToast('Semua data direset', 'info');
+    setTimeout(() => location.reload(), 1500);
+  }
+</script>
+</body>
+</html>
