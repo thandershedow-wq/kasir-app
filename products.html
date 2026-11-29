@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kasir App - Manajemen Produk</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand">
+    <span>🛒</span>
+    <span id="nav-toko-nama">Kasir App</span>
+  </a>
+  <ul class="navbar-nav">
+    <li><a href="index.html">🏠 <span>Kasir</span></a></li>
+    <li><a href="products.html" class="active">📦 <span>Produk</span></a></li>
+    <li><a href="history.html">🧾 <span>Riwayat</span></a></li>
+    <li><a href="settings.html">⚙️ <span>Pengaturan</span></a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">📦 Manajemen Produk</h1>
+    <button class="btn btn-primary" onclick="openFormProduk()">➕ Tambah Produk</button>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; gap:1rem; align-items:center; margin-bottom:1rem; flex-wrap:wrap">
+      <div class="search-box" style="flex:1; min-width:200px; margin-bottom:0">
+        <span class="icon">🔍</span>
+        <input type="text" id="search-produk" placeholder="Cari produk..." oninput="renderTabelProduk()">
+      </div>
+      <div id="produk-count" style="font-size:0.875rem; color:var(--text-muted)"></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Produk</th>
+            <th>Kategori</th>
+            <th>Harga</th>
+            <th>Stok</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="produk-tbody">
+          <tr><td colspan="5" style="text-align:center; padding:2rem; color:var(--text-muted)">⏳ Memuat...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TAMBAH/EDIT PRODUK -->
+<div class="modal-overlay" id="modal-produk" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-produk-title">➕ Tambah Produk</span>
+      <button class="modal-close" onclick="closeProdukModal()">×</button>
+    </div>
+    <form id="form-produk" onsubmit="event.preventDefault(); saveProduk()">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0 1rem">
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Nama Produk *</label>
+          <input class="form-control" id="f-nama" placeholder="Contoh: Nasi Goreng" required>
+        </div>
+        <div class="form-group">
+          <label>Harga (Rp) *</label>
+          <input class="form-control" id="f-harga" type="number" min="0" placeholder="15000" required>
+        </div>
+        <div class="form-group">
+          <label>Stok</label>
+          <input class="form-control" id="f-stok" type="number" min="0" placeholder="20" value="0">
+        </div>
+        <div class="form-group">
+          <label>Kategori</label>
+          <input class="form-control" id="f-kategori" placeholder="Makanan / Minuman / Snack" list="kategori-list">
+          <datalist id="kategori-list">
+            <option value="Makanan">
+            <option value="Minuman">
+            <option value="Snack">
+            <option value="Lainnya">
+          </datalist>
+        </div>
+        <div class="form-group">
+          <label>Satuan</label>
+          <input class="form-control" id="f-satuan" placeholder="pcs / porsi / cup" value="pcs">
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Emoji (opsional)</label>
+          <input class="form-control" id="f-emoji" placeholder="🍛 (opsional, kosongkan untuk otomatis)">
+        </div>
+      </div>
+      <div style="display:flex; gap:0.5rem; margin-top:0.5rem">
+        <button type="button" class="btn btn-secondary" onclick="closeProdukModal()" style="flex:1">Batal</button>
+        <button type="submit" class="btn btn-primary" style="flex:1">💾 Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/products.js"></script>
+<script>
+  initDefaultProduk();
+  const s = getSettings();
+  document.getElementById('nav-toko-nama').textContent = s.namaToko;
+  renderTabelProduk();
+
+  // Update count
+  const origRender = renderTabelProduk;
+  renderTabelProduk = function() {
+    origRender();
+    const all = getAllProduk();
+    document.getElementById('produk-count').textContent = `${all.length} produk total`;
+  };
+  renderTabelProduk();
+</script>
+</body>
+</html>
