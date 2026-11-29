@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kasir App - Riwayat Penjualan</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧾</text></svg>">
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand">
+    <span>🛒</span>
+    <span id="nav-toko-nama">Kasir App</span>
+  </a>
+  <ul class="navbar-nav">
+    <li><a href="index.html">🏠 <span>Kasir</span></a></li>
+    <li><a href="products.html">📦 <span>Produk</span></a></li>
+    <li><a href="history.html" class="active">🧾 <span>Riwayat</span></a></li>
+    <li><a href="settings.html">⚙️ <span>Pengaturan</span></a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">🧾 Riwayat Penjualan</h1>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap">
+      <select class="form-control" id="filter-history" onchange="renderHistory()" style="width:auto; padding:0.5rem 1rem">
+        <option value="semua">Semua Waktu</option>
+        <option value="hari">Hari Ini</option>
+        <option value="minggu">7 Hari Terakhir</option>
+        <option value="bulan">Bulan Ini</option>
+      </select>
+      <div style="display:flex; gap:0.5rem">
+        <button class="btn btn-success btn-sm" onclick="exportExcel(document.getElementById('filter-history').value)">📊 Export Excel</button>
+        <button class="btn btn-danger btn-sm" onclick="hapusSemuaTransaksi()">🗑 Hapus Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid" id="history-stats">
+    <div class="stat-card green">
+      <div class="stat-icon">💰</div>
+      <div><div class="stat-value">Rp 0</div><div class="stat-label">Total Pendapatan</div></div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-icon">🧾</div>
+      <div><div class="stat-value">0</div><div class="stat-label">Total Transaksi</div></div>
+    </div>
+    <div class="stat-card yellow">
+      <div class="stat-icon">📦</div>
+      <div><div class="stat-value">0</div><div class="stat-label">Item Terjual</div></div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-icon">📊</div>
+      <div><div class="stat-value">Rp 0</div><div class="stat-label">Rata-rata/Transaksi</div></div>
+    </div>
+  </div>
+
+  <!-- TABEL -->
+  <div class="card">
+    <div style="display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap">
+      <button class="btn btn-secondary btn-sm" onclick="exportExcel('semua')">📥 Export Semua</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportExcel('hari')">📥 Hari Ini</button>
+      <button class="btn btn-secondary btn-sm" onclick="exportExcel('bulan')">📥 Bulan Ini</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No. Transaksi</th>
+            <th>Tanggal</th>
+            <th>Item</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th>Kembalian</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody">
+          <tr><td colspan="7" style="text-align:center; padding:2rem; color:var(--text-muted)">⏳ Memuat...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL STRUK -->
+<div class="modal-overlay" id="modal-struk" style="display:none">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <span class="modal-title">🧾 Detail Transaksi</span>
+      <button class="modal-close" onclick="tutupStruk()">×</button>
+    </div>
+    <div id="struk-content"></div>
+    <div style="display:flex; gap:0.5rem; margin-top:1rem">
+      <button class="btn btn-outline" onclick="cetakStruk()" style="flex:1">🖨️ Cetak</button>
+      <button class="btn btn-primary" onclick="tutupStruk()" style="flex:1">✅ Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script src="js/storage.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/history.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/export.js"></script>
+<script>
+  initDefaultProduk();
+  const s = getSettings();
+  document.getElementById('nav-toko-nama').textContent = s.namaToko;
+  renderHistory();
+</script>
+</body>
+</html>
